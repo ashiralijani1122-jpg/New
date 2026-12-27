@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "StudioSettings": {
+      "title": "StudioSettings",
+      "description": "Per-user AI voice, language style, and continuous call configuration.",
+      "type": "object",
+      "properties": {
+        "languageStyle": { "type": "string", "enum": ["HINGLISH", "HINDI", "URDU_MIX", "ENGLISH_PRO", "DESI_FUNNY", "CALM_MENTOR"] },
+        "continuousCall": { "type": "boolean" },
+        "autoHandoff": { "type": "boolean" },
+        "silentMicRestart": { "type": "boolean" },
+        "researchVoice": { "type": "string" },
+        "editorVoice": { "type": "string" },
+        "uploadVoice": { "type": "string" },
+        "growthVoice": { "type": "string" },
+        "researchPitch": { "type": "number" },
+        "editorPitch": { "type": "number" },
+        "uploadPitch": { "type": "number" },
+        "growthPitch": { "type": "number" },
+        "researchRate": { "type": "number" },
+        "editorRate": { "type": "number" },
+        "uploadRate": { "type": "number" },
+        "growthRate": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "languageStyle", "continuousCall", "autoHandoff", "silentMicRestart",
+        "researchVoice", "editorVoice", "uploadVoice", "growthVoice",
+        "researchPitch", "editorPitch", "uploadPitch", "growthPitch",
+        "researchRate", "editorRate", "uploadRate", "growthRate",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "AgentMessage": {
+      "title": "AgentMessage",
+      "description": "Single spoken or typed message in a live multi-agent team call.",
+      "type": "object",
+      "properties": {
+        "agentRole": { "type": "string", "enum": ["USER", "RESEARCH", "EDITOR", "UPLOAD", "GROWTH"] },
+        "text": { "type": "string" },
+        "handoffTo": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()" }
+      },
+      "required": ["agentRole", "text", "handoffTo", "sessionId", "createdAt"]
+    },
+    "VideoProject": {
+      "title": "VideoProject",
+      "description": "Video editing and YouTube upload project managed by Editor and Upload agents.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "tags": { "type": "string" },
+        "thumbnailIdea": { "type": "string" },
+        "filterPreset": { "type": "string", "enum": ["ORIGINAL", "CINEMA", "VIBRANT", "WARM", "NOIR", "CYBER"] },
+        "speedFactor": { "type": "number" },
+        "voiceEffect": { "type": "string", "enum": ["NATURAL", "DEEP", "CHIPMUNK", "ROBOT", "STUDIO"] },
+        "pauseCutEnabled": { "type": "boolean" },
+        "trimStartMs": { "type": "integer" },
+        "trimEndMs": { "type": "integer" },
+        "status": { "type": "string", "enum": ["DRAFT", "EDITED", "READY_FOR_UPLOAD", "UPLOADED"] },
+        "sourceVideoUri": { "type": "string" },
+        "exportedVideoPath": { "type": "string" },
+        "youtubeVideoId": { "type": "string" },
+        "aiScore": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "title", "description", "tags", "thumbnailIdea", "filterPreset",
+        "speedFactor", "voiceEffect", "pauseCutEnabled", "trimStartMs",
+        "trimEndMs", "status", "sourceVideoUri", "exportedVideoPath",
+        "youtubeVideoId", "aiScore", "createdAt", "updatedAt"
+      ]
+    },
+    "ChannelAudit": {
+      "title": "ChannelAudit",
+      "description": "Growth Coach rating and improved title/SEO suggestions for a real YouTube video.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "currentTitle": { "type": "string" },
+        "suggestedTitle": { "type": "string" },
+        "suggestedDescription": { "type": "string" },
+        "suggestedTags": { "type": "string" },
+        "thumbnailTip": { "type": "string" },
+        "rating": { "type": "integer" },
+        "verdict": { "type": "string" },
+        "growthTips": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "videoId", "currentTitle", "suggestedTitle", "suggestedDescription",
+        "suggestedTags", "thumbnailTip", "rating", "verdict", "growthTips", "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StudioSettings" },
+      "description": "User studio voice and call settings."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AgentMessage" },
+      "description": "Multi-agent conversation history scoped to user."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/VideoProject" },
+      "description": "Edited video projects and upload metadata drafts."
+    },
+    "/users/{userId}/channelAudits/{auditId}": {
+      "schema": { "$ref": "#/entities/ChannelAudit" },
+      "description": "AI ratings and SEO rewrite audits for connected YouTube videos."
+    }
+  }
+}

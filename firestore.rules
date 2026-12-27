@@ -1,0 +1,207 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPitch(val) {
+      return val is number && val >= 0.5 && val <= 2.0;
+    }
+
+    function isValidRate(val) {
+      return val is number && val >= 0.6 && val <= 1.8;
+    }
+
+    function isValidVoiceName(val) {
+      return val is string && val.size() >= 1 && val.size() <= 160;
+    }
+
+    function isValidStudioSettings(data) {
+      return data.languageStyle in ['HINGLISH', 'HINDI', 'URDU_MIX', 'ENGLISH_PRO', 'DESI_FUNNY', 'CALM_MENTOR'] &&
+             data.continuousCall is bool &&
+             data.autoHandoff is bool &&
+             data.silentMicRestart is bool &&
+             isValidVoiceName(data.researchVoice) &&
+             isValidVoiceName(data.editorVoice) &&
+             isValidVoiceName(data.uploadVoice) &&
+             isValidVoiceName(data.growthVoice) &&
+             isValidPitch(data.researchPitch) &&
+             isValidPitch(data.editorPitch) &&
+             isValidPitch(data.uploadPitch) &&
+             isValidPitch(data.growthPitch) &&
+             isValidRate(data.researchRate) &&
+             isValidRate(data.editorRate) &&
+             isValidRate(data.uploadRate) &&
+             isValidRate(data.growthRate) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAgentMessage(data) {
+      return data.agentRole in ['USER', 'RESEARCH', 'EDITOR', 'UPLOAD', 'GROWTH'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 4000 &&
+             data.handoffTo is string && data.handoffTo.size() <= 20 &&
+             data.handoffTo in ['', 'RESEARCH', 'EDITOR', 'UPLOAD', 'GROWTH'] &&
+             data.sessionId is string && data.sessionId.size() >= 1 && data.sessionId.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidVideoProject(data) {
+      return data.title is string && data.title.size() <= 150 &&
+             data.description is string && data.description.size() <= 5000 &&
+             data.tags is string && data.tags.size() <= 600 &&
+             data.thumbnailIdea is string && data.thumbnailIdea.size() <= 1000 &&
+             data.filterPreset in ['ORIGINAL', 'CINEMA', 'VIBRANT', 'WARM', 'NOIR', 'CYBER'] &&
+             data.speedFactor is number && data.speedFactor >= 0.25 && data.speedFactor <= 2.5 &&
+             data.voiceEffect in ['NATURAL', 'DEEP', 'CHIPMUNK', 'ROBOT', 'STUDIO'] &&
+             data.pauseCutEnabled is bool &&
+             data.trimStartMs is int && data.trimStartMs >= 0 && data.trimStartMs <= 86400000 &&
+             data.trimEndMs is int && data.trimEndMs >= 0 && data.trimEndMs <= 86400000 &&
+             data.status in ['DRAFT', 'EDITED', 'READY_FOR_UPLOAD', 'UPLOADED'] &&
+             data.sourceVideoUri is string && data.sourceVideoUri.size() <= 1000 &&
+             data.exportedVideoPath is string && data.exportedVideoPath.size() <= 1000 &&
+             data.youtubeVideoId is string && data.youtubeVideoId.size() <= 100 &&
+             data.aiScore is int && data.aiScore >= 0 && data.aiScore <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidChannelAudit(data) {
+      return data.videoId is string && data.videoId.size() >= 1 && data.videoId.size() <= 100 &&
+             data.currentTitle is string && data.currentTitle.size() <= 300 &&
+             data.suggestedTitle is string && data.suggestedTitle.size() <= 300 &&
+             data.suggestedDescription is string && data.suggestedDescription.size() <= 3000 &&
+             data.suggestedTags is string && data.suggestedTags.size() <= 600 &&
+             data.thumbnailTip is string && data.thumbnailTip.size() <= 600 &&
+             data.rating is int && data.rating >= 0 && data.rating <= 100 &&
+             data.verdict is string && data.verdict.size() <= 200 &&
+             data.growthTips is string && data.growthTips.size() <= 2000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isOwner(userId) && isValidId(settingId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       incoming().keys().hasAll([
+                         'languageStyle', 'continuousCall', 'autoHandoff', 'silentMicRestart',
+                         'researchVoice', 'editorVoice', 'uploadVoice', 'growthVoice',
+                         'researchPitch', 'editorPitch', 'uploadPitch', 'growthPitch',
+                         'researchRate', 'editorRate', 'uploadRate', 'growthRate',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'languageStyle', 'continuousCall', 'autoHandoff', 'silentMicRestart',
+                         'researchVoice', 'editorVoice', 'uploadVoice', 'growthVoice',
+                         'researchPitch', 'editorPitch', 'uploadPitch', 'growthPitch',
+                         'researchRate', 'editorRate', 'uploadRate', 'growthRate',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidStudioSettings(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       isValidStudioSettings(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'languageStyle', 'continuousCall', 'autoHandoff', 'silentMicRestart',
+                         'researchVoice', 'editorVoice', 'uploadVoice', 'growthVoice',
+                         'researchPitch', 'editorPitch', 'uploadPitch', 'growthPitch',
+                         'researchRate', 'editorRate', 'uploadRate', 'growthRate',
+                         'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(settingId);
+    }
+
+    match /users/{userId}/messages/{messageId} {
+      allow get: if isOwner(userId) && isValidId(messageId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(messageId) &&
+                       incoming().keys().hasAll(['agentRole', 'text', 'handoffTo', 'sessionId', 'createdAt']) &&
+                       incoming().keys().hasOnly(['agentRole', 'text', 'handoffTo', 'sessionId', 'createdAt']) &&
+                       isValidAgentMessage(incoming());
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(messageId);
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isOwner(userId) && isValidId(projectId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       incoming().keys().hasAll([
+                         'title', 'description', 'tags', 'thumbnailIdea', 'filterPreset',
+                         'speedFactor', 'voiceEffect', 'pauseCutEnabled', 'trimStartMs',
+                         'trimEndMs', 'status', 'sourceVideoUri', 'exportedVideoPath',
+                         'youtubeVideoId', 'aiScore', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'title', 'description', 'tags', 'thumbnailIdea', 'filterPreset',
+                         'speedFactor', 'voiceEffect', 'pauseCutEnabled', 'trimStartMs',
+                         'trimEndMs', 'status', 'sourceVideoUri', 'exportedVideoPath',
+                         'youtubeVideoId', 'aiScore', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidVideoProject(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       isValidVideoProject(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'description', 'tags', 'thumbnailIdea', 'filterPreset',
+                         'speedFactor', 'voiceEffect', 'pauseCutEnabled', 'trimStartMs',
+                         'trimEndMs', 'status', 'sourceVideoUri', 'exportedVideoPath',
+                         'youtubeVideoId', 'aiScore', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(projectId);
+    }
+
+    match /users/{userId}/channelAudits/{auditId} {
+      allow get: if isOwner(userId) && isValidId(auditId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(auditId) &&
+                       incoming().keys().hasAll([
+                         'videoId', 'currentTitle', 'suggestedTitle', 'suggestedDescription',
+                         'suggestedTags', 'thumbnailTip', 'rating', 'verdict', 'growthTips', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'videoId', 'currentTitle', 'suggestedTitle', 'suggestedDescription',
+                         'suggestedTags', 'thumbnailTip', 'rating', 'verdict', 'growthTips', 'createdAt'
+                       ]) &&
+                       isValidChannelAudit(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(auditId) &&
+                       isValidChannelAudit(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().videoId == existing().videoId &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'currentTitle', 'suggestedTitle', 'suggestedDescription',
+                         'suggestedTags', 'thumbnailTip', 'rating', 'verdict', 'growthTips'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(auditId);
+    }
+  }
+}

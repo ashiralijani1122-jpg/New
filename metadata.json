@@ -1,0 +1,6 @@
+{
+  "name": "CreatorCrew",
+  "description": "Live multi-agent AI creator studio for YouTube research, video editing, uploads, and growth coaching with Hindi voice personas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

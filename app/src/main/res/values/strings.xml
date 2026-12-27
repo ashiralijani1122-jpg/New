@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">CreatorCrew</string>
+    <string name="tagline">Live AI Creator Team Studio</string>
+    <string name="sign_in_google">Continue with Google</string>
+    <string name="nav_call">Team Call</string>
+    <string name="nav_editor">Edit Studio</string>
+    <string name="nav_upload">Upload</string>
+    <string name="nav_youtube">YouTube</string>
+    <string name="nav_voices">Voices</string>
+    <string name="agent_research">Research Agent</string>
+    <string name="agent_editor">Video Editor</string>
+    <string name="agent_upload">Upload Agent</string>
+    <string name="agent_growth">Growth Coach</string>
+    <string name="live_rec">REC</string>
+    <string name="call_title">CreatorCrew team call</string>
+</resources>
